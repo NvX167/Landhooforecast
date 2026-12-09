@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -20,7 +20,7 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 16px 60px; line-height: 1.5; }
     .container { max-width: 960px; margin: 0 auto; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+    header { margin-bottom: 16px; }
     h1 { margin: 0; font-size: 1.35rem; }
     .subtitle { color: var(--muted); font-size: 0.85rem; }
     .top-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
@@ -28,7 +28,6 @@
     .dot { width: 8px; height: 8px; background: #10b981; border-radius: 50%; display: inline-block; }
     button, select, input { background: var(--card-alt); color: var(--text); border: 1px solid #334155; padding: 8px 12px; border-radius: 10px; font-size: 0.88rem; }
     button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
     .alert-banner { padding: 16px; border-radius: 14px; margin-bottom: 16px; color: #0f172a; }
     .alert-white { background: var(--white-alert); }
     .alert-yellow { background: var(--yellow-alert); }
@@ -40,7 +39,6 @@
     .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .card-header h2 { margin: 0; font-size: 1.05rem; color: var(--accent); }
     .update-box { background: var(--card-alt); border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 3px solid var(--accent); }
-    .update-box:last-child { margin-bottom: 0; }
     .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     @media (min-width: 640px) { .metric-grid { grid-template-columns: repeat(3, 1fr); } }
     .metric { background: var(--card-alt); padding: 12px; border-radius: 10px; }
@@ -53,63 +51,81 @@
     .risk-high { background: #7f1d1d; color: #fca5a5; }
     ul { list-style: none; padding: 0; margin: 0; }
     li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #1e293b; gap: 8px; }
-    li:last-child { border-bottom: none; }
     .done { text-decoration: line-through; color: var(--muted); }
     .add-row { display: flex; gap: 8px; margin-top: 10px; }
     .add-row input { flex: 1; }
-    .admin-panel { display: none; background: #0f172a; border: 1px dashed var(--accent); padding: 14px; border-radius: 12px; margin-bottom: 16px; }
+    .box-hidden { display: none; background: #0f172a; border: 1px dashed var(--accent); padding: 14px; border-radius: 12px; margin-bottom: 16px; }
     .links a { color: var(--accent); text-decoration: none; margin-right: 14px; font-size: 0.85rem; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1 id="title">N. Landhoo Cyclone Command Center</h1>
-        <div class="subtitle" id="subtitle">Noonu Atoll, Maldives (5.8856° N, 73.4658° E)</div>
-      </div>
+      <h1 id="title">N. Landhoo Cyclone Command Center</h1>
+      <div class="subtitle" id="subtitle">Noonu Atoll, Maldives (5.8856° N, 73.4658° E)</div>
     </header>
 
     <div class="top-bar">
       <span class="live-pill"><span class="dot"></span> LIVE</span>
-      <button onclick="fetchLiveWeather()">↻ Refresh</button>
-      <button onclick="toggleLang()">ދިވެހި / English</button>
-      <button onclick="unlockAdmin()" style="margin-left:auto;">🔒 Admin</button>
+      <button type="button" onclick="fetchLiveWeather()">↻ Refresh</button>
+      <button type="button" onclick="toggleLang()">ދިވެހި / English</button>
+      <button type="button" onclick="togglePinBox()" style="margin-left:auto;">🔒 Admin</button>
     </div>
 
-    <div id="adminPanel" class="admin-panel">
-      <strong style="color:var(--accent);">Admin Controls (PIN: 1669)</strong>
+    <!-- Inline PIN Login Box -->
+    <div id="pinBox" class="box-hidden">
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="password" id="pinInput" inputmode="numeric" placeholder="Enter PIN (1669)" />
+        <button type="button" onclick="checkPin()">Unlock</button>
+        <span id="pinMsg" style="color:#f87171; font-size:0.85rem;"></span>
+      </div>
+    </div>
+
+    <!-- Admin Controls -->
+    <div id="adminPanel" class="box-hidden">
+      <strong style="color:var(--accent);">Admin Controls Unlocked</strong>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <select id="alertSelect" onchange="updateAlert()">
-          <option value="white">White Alert — Monitor</option>
-          <option value="yellow" selected>Yellow Alert — Be aware</option>
+          <option value="white" selected>White Alert — Monitor</option>
+          <option value="yellow">Yellow Alert — Be aware</option>
           <option value="orange">Orange Alert — Be prepared</option>
           <option value="red">Red Alert — Take action</option>
         </select>
         <input type="text" id="alertNoteInput" placeholder="Banner warning text..." style="flex:1;" />
-        <button onclick="saveBannerNote()">Update Banner</button>
+        <button type="button" onclick="saveBannerNote()">Update Banner</button>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">
         <input type="text" id="newUpdateTitle" placeholder="Update headline..." style="flex:1;" />
         <input type="text" id="newUpdateBody" placeholder="Update details..." style="flex:2;" />
-        <button onclick="postOfficialUpdate()">Post Update</button>
+        <button type="button" onclick="postOfficialUpdate()">Post Update</button>
       </div>
     </div>
 
-    <div id="alertBanner" class="alert-banner alert-yellow">
-      <div class="alert-title" id="alertTitle">MMS ALERT LEVEL: YELLOW — Be aware</div>
-      <div id="alertNote">Cyclone Kaani outer bands: Expect strong gusts, heavy rain & rough seas.</div>
-      <div class="alert-meta" id="alertMeta">Official status • N. Landhoo</div>
+    <!-- MMS Alert Banner -->
+    <div id="alertBanner" class="alert-banner alert-white">
+      <div class="alert-title" id="alertTitle">MMS ALERT LEVEL: WHITE — Monitor</div>
+      <div id="alertNote">Cyclone Kaani is 630 km east of Malé. Expected to approach Maldives Friday, Dec 11.</div>
+      <div class="alert-meta">Official status • N. Landhoo</div>
     </div>
 
+    <!-- Official Updates -->
     <div class="card">
       <div class="card-header">
         <h2 id="updatesHeader">Official Updates</h2>
         <span id="updateCount" style="font-size:0.8rem; color:var(--muted);">1 update</span>
       </div>
-      <div id="updatesList"></div>
+      <div id="updatesList">
+        <div class="update-box">
+          <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+            <span>📌 Cyclone Kaani Advisory</span>
+            <span style="font-size:0.75rem;color:var(--muted);">Active</span>
+          </div>
+          <div style="font-size:0.88rem;color:#e2e8f0;">Weather refreshes automatically every 15 minutes for N. Landhoo.</div>
+        </div>
+      </div>
     </div>
 
+    <!-- Live Weather Metrics -->
     <div class="card">
       <div class="card-header">
         <h2 id="liveHeader">Live N. Landhoo Conditions</h2>
@@ -148,19 +164,21 @@
       </div>
     </div>
 
+    <!-- Sea & Ferry Travel Risk -->
     <div class="card">
       <div class="card-header">
         <h2 id="travelHeader">Sea & Ferry Travel Risk</h2>
       </div>
       <div style="margin-bottom:10px;">
-        <span id="travelBadge" class="badge risk-med">Evaluating...</span>
+        <span id="travelBadge" class="badge risk-low">Checking conditions...</span>
       </div>
-      <div id="travelAdvice" style="font-size:0.9rem; margin-bottom:12px;">Checking marine forecast...</div>
+      <div id="travelAdvice" style="font-size:0.9rem; margin-bottom:12px;">Evaluating live wind and wave height...</div>
       <div style="font-size:0.85rem; border-top:1px solid #1e293b; padding-top:10px;">
         <strong>Emergency Contacts:</strong> Coast Guard <strong>191</strong> • Police <strong>119</strong> • Fire/Rescue <strong>118</strong> • NDMA <strong>115</strong>
       </div>
     </div>
 
+    <!-- Preparedness Checklist -->
     <div class="card">
       <div class="card-header">
         <h2 id="prepHeader">Preparedness Checklist</h2>
@@ -168,177 +186,22 @@
       <ul id="prepList"></ul>
       <div class="add-row">
         <input type="text" id="prepInput" placeholder="Add prep item..." />
-        <button onclick="addPrep()">Add</button>
+        <button type="button" onclick="addPrep()">Add</button>
       </div>
     </div>
   </div>
 
   <script>
-    const LAT = 5.8856, LON = 73.4658;
-    const ADMIN_PIN = "1669";
-    let lang = "en";
+    var LAT = 5.8856, LON = 73.4658;
+    var ADMIN_PIN = "1669";
+    var lang = "en";
 
-    const i18n = {
+    var i18n = {
       en: {
         title: "N. Landhoo Cyclone Command Center",
         subtitle: "Noonu Atoll, Maldives (5.8856° N, 73.4658° E)",
-        updatesHeader: "Official Updates",
-        liveHeader: "Live N. Landhoo Conditions",
-        lblWind: "Wind Speed",
-        lblGust: "Wind Gusts",
-        lblRain: "Precipitation",
-        lblWave: "Wave Height",
-        lblPress: "Pressure",
-        lblTemp: "Temperature",
-        travelHeader: "Sea & Ferry Travel Risk",
-        prepHeader: "Preparedness Checklist"
-      },
-      dv: {
-        title: "ނ. ލަންދޫ މޫސުމާއި ތޫފާން މޮނިޓަރ",
-        subtitle: "ނޫނު އަތޮޅު، ދިވެހިރާއްޖެ",
-        updatesHeader: "ރަސްމީ އެންގުންތައް",
-        liveHeader: "ނ. ލަންދޫގެ މިހާރުގެ މޫސުން",
-        lblWind: "ވައިގެ ބާރުމިން",
-        lblGust: "ވިލާގަނޑުގައި ވައި",
-        lblRain: "ވާރޭވެހޭ މިންވަރު",
-        lblWave: "ރާޅުގެ އުސްމިން",
-        lblPress: "ވައިގެ ޕްރެޝަރު",
-        lblTemp: "ހޫނުމިން",
-        travelHeader: "ކަނޑުދަތުރުފަތުރުގެ ރައްކާތެރިކަން",
-Use code with caution.
-prepHeader: "ތައްޔާރުވުމުގެ ޗެކްލިސްޓް"
-}
-};
-const defaultState = {
-alertLevel: "yellow",
-alertNote: "Cyclone Kaani outer bands: Expect strong gusts, heavy rain & rough seas.",
-updates: [
-{
-title: "📌 Live updates are now active",
-body: "Keep this page open during Cyclone Kaani. Weather data refreshes automatically every 15 minutes.",
-time: "Active"
-}
-],
-preps: [
-{ text: "Tie down loose yard items & outdoor furniture", done: false },
-{ text: "Charge power banks, phones & flashlights", done: false },
-{ text: "Secure boats/dinghies in Landhoo harbor", done: false },
-{ text: "Store 3+ days of drinking water & dry food", done: false }
-]
-};
-let state = JSON.parse(localStorage.getItem("landhooCommandV3")) || defaultState;
-function saveState() { localStorage.setItem("landhooCommandV3", JSON.stringify(state)); }
-function toggleLang() {
-lang = lang === "en" ? "dv" : "en";
-for (const k in i18n[lang]) {
-if (document.getElementById(k)) document.getElementById(k).innerText = i18n[lang][k];
-}
-}
-function unlockAdmin() {
-const panel = document.getElementById("adminPanel");
-if (panel.style.display === "block") { panel.style.display = "none"; return; }
-const pin = prompt("Enter Admin PIN:");
-if (pin === ADMIN_PIN) panel.style.display = "block";
-else if (pin !== null) alert("Incorrect PIN");
-}
-function renderAlert() {
-const labels = {
-white: "MMS ALERT LEVEL: WHITE — Monitor",
-yellow: "MMS ALERT LEVEL: YELLOW — Be aware",
-orange: "MMS ALERT LEVEL: ORANGE — Be prepared",
-red: "MMS ALERT LEVEL: RED — Take action"
-};
-const banner = document.getElementById("alertBanner");
-banner.className = "alert-banner alert-" + state.alertLevel;
-document.getElementById("alertTitle").innerText = labels[state.alertLevel];
-document.getElementById("alertNote").innerText = state.alertNote;
-document.getElementById("alertSelect").value = state.alertLevel;
-}
-function updateAlert() {
-state.alertLevel = document.getElementById("alertSelect").value;
-saveState(); renderAlert();
-}
-function saveBannerNote() {
-const val = document.getElementById("alertNoteInput").value.trim();
-if (!val) return;
-state.alertNote = val;
-document.getElementById("alertNoteInput").value = "";
-saveState(); renderAlert();
-}
-function renderUpdates() {
-const list = document.getElementById("updatesList");
-document.getElementById("updateCount").innerText = state.updates.length + (state.updates.length === 1 ? " update" : " updates");
-list.innerHTML = "";
-state.updates.forEach(u => {
-const div = document.createElement("div");
-div.className = "update-box";
-div.innerHTML = <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;"><span>${u.title}</span><span style="font-size:0.75rem;color:var(--muted);">${u.time}</span></div><div style="font-size:0.88rem;color:#e2e8f0;">${u.body}</div>;
-list.appendChild(div);
-});
-}
-function postOfficialUpdate() {
-const t = document.getElementById("newUpdateTitle").value.trim();
-const b = document.getElementById("newUpdateBody").value.trim();
-if (!t || !b) return;
-const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-state.updates.unshift({ title: t, body: b, time: now });
-document.getElementById("newUpdateTitle").value = "";
-document.getElementById("newUpdateBody").value = "";
-saveState(); renderUpdates();
-}
-function renderPreps() {
-const ul = document.getElementById("prepList");
-ul.innerHTML = "";
-state.preps.forEach((p, i) => {
-const li = document.createElement("li");
-li.innerHTML = <span style="cursor:pointer" class="${p.done ? "done" : ""}" onclick="togglePrep(${i})">${p.done ? "☑" : "☐"} ${p.text}</span><button onclick="delPrep(${i})" style="background:transparent;border:none;color:#f87171;">✕</button>;
-ul.appendChild(li);
-});
-}
-function togglePrep(i) { state.preps[i].done = !state.preps[i].done; saveState(); renderPreps(); }
-function delPrep(i) { state.preps.splice(i, 1); saveState(); renderPreps(); }
-function addPrep() {
-const inp = document.getElementById("prepInput");
-if (!inp.value.trim()) return;
-state.preps.push({ text: inp.value.trim(), done: false });
-inp.value = ""; saveState(); renderPreps();
-}
-function fetchWithTimeout(url, ms = 8000) {
-const controller = new AbortController();
-const id = setTimeout(() => controller.abort(), ms);
-return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(id));
-}
-async function fetchLiveWeather() {
-const statusEl = document.getElementById("lastUpdated");
-statusEl.innerText = "Updating...";
-try {
-const res = await fetchWithTimeout(https://open-meteo.com{LAT}&longitude=${LON}&current=temperature_2m,precipitation,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=mph&timezone=auto);
-if (!res.ok) throw new Error("Weather fetch failed");
-const data = await res.json();
-const c = data.current;
-const wind = Math.round(c.wind_speed_10m);
-const gust = Math.round(c.wind_gusts_10m);
-document.getElementById("windVal").innerText = wind + " mph";
-document.getElementById("windDir").innerText = From ${c.wind_direction_10m}°;
-document.getElementById("gustVal").innerText = gust + " mph";
-document.getElementById("rainVal").innerText = c.precipitation + " mm";
-document.getElementById("pressVal").innerText = Math.round(c.pressure_msl) + " hPa";
-document.getElementById("tempVal").innerText = Math.round(c.temperature_2m) + " °C";
-let waveFt = 2.0;
-try {
-const mRes = await fetchWithTimeout(https://open-meteo.com{LAT}&longitude=${LON}&current=wave_height&timezone=auto);
-if (mRes.ok) {
-const mData = await mRes.json();
-waveFt = parseFloat((mData.current.wave_height * 3.28084).toFixed(1));
-document.getElementById("waveVal").innerText = waveFt + " ft";
-} else {
-document.getElementById("waveVal").innerText = "N/A";
-}
-} catch {
-document.getElementById("waveVal").innerText = "N/A";
-}
-const badge = document.getElementById("travelBadge");
-const advice = document.getElementById("travelAdvice");
+document.getElementById("travelBadge");
+var advice = document.getElementById("travelAdvice");
 if (gust >= 28 || wind >= 22 || waveFt >= 6) {
 badge.className = "badge risk-high";
 badge.innerText = "HIGH RISK — AVOID SEA TRAVEL";
@@ -350,11 +213,7 @@ advice.innerText = "Choppy waters expected. Check with vessel captains and MMS a
 } else {
 badge.className = "badge risk-low";
 badge.innerText = "LOW RISK — NORMAL CONDITIONS";
-advice.innerText = "Winds and swells are currently moderate/calm, though sudden squalls remain possible during cyclone activity.";
-}
-statusEl.innerText = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-} catch (err) {
-statusEl.innerText = "Network slow — tap ↻ Refresh";
+advice.innerText = "Winds and swells are currently calm/moderate, though sudden squalls remain possible as Cyclone Kaani approaches.";
 }
 }
 renderAlert();
